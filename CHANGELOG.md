@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - F7 records 60 seconds of peer history by application, highlights new destinations and saves JSON.
 - Compare saved sessions offline with `--session`, `--compare` and `--json`.
 
+### Changed
+
+- Updated serde_json to 1.0.157 and refreshed the locked serde and pin-project-lite versions.
+
 ## [1.4.0] - 2026-11-26
 
 ### Added

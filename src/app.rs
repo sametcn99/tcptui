@@ -482,6 +482,7 @@ pub fn theme_by_name(name: &str) -> Theme {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Mode {
+    Session,
     Normal,
     Filtering,
     Searching,
@@ -1062,6 +1063,7 @@ struct TracedConnection {
 
 pub struct App {
     pub mode: Mode,
+    pub session: Option<crate::session::Session>,
     pub should_quit: bool,
 
     // Data
@@ -1305,6 +1307,7 @@ impl App {
 
         let app = App {
             mode: Mode::Normal,
+            session: None,
             should_quit: false,
             rows: Vec::new(),
             processes: HashMap::new(),
@@ -1610,6 +1613,9 @@ impl App {
             }
         }
         self.rows = rows;
+        if let Some(session) = &mut self.session {
+            session.observe(&self.rows, snap.taken_at);
+        }
         self.processes = snap.processes;
         self.services = snap.services;
         self.stats = Stats::from_rows(&self.rows);

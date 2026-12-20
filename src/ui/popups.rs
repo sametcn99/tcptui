@@ -33,6 +33,7 @@ fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
 
 pub fn draw_popup(f: &mut Frame, app: &App, area: Rect) {
     match app.mode {
+        Mode::Session => draw_session(f, app, area),
         Mode::Help => draw_help(f, app, area),
         Mode::Confirm => draw_confirm(f, app, area),
         Mode::ProcessDetail => draw_detail(f, app, area),
@@ -51,6 +52,66 @@ pub fn draw_popup(f: &mut Frame, app: &App, area: Rect) {
         Mode::Vt => draw_vt(f, app, area),
         _ => {}
     }
+}
+
+fn draw_session(f: &mut Frame, app: &App, area: Rect) {
+    let Some(s) = &app.session else { return };
+    let rect = centered_rect(94, 90, area);
+    let view = if s.all { "all targets" } else { "new targets" };
+    let block = popup_block(
+        &format!("Session comparison · {}/60s · {view}", s.seconds()),
+        app,
+    );
+    let inner = block.inner(rect);
+    f.render_widget(Clear, rect);
+    f.render_widget(block, rect);
+    let [header, body, notice, footer] = Layout::vertical([
+        Constraint::Length(1),
+        Constraint::Min(1),
+        Constraint::Length(1),
+        Constraint::Length(1),
+    ])
+    .areas(inner);
+    let accent = Style::default().fg(app.theme.accent);
+    f.render_widget(
+        Paragraph::new("  First seen  Last seen  Protocol  Remote  Count     + new since baseline")
+            .style(accent),
+        header,
+    );
+    let lines: Vec<_> = s
+        .lines()
+        .iter()
+        .skip(s.offset)
+        .take(body.height as usize)
+        .map(|line| {
+            if line.starts_with(' ') {
+                Line::raw(line.as_str())
+            } else {
+                Line::styled(line.as_str(), Style::default().add_modifier(Modifier::BOLD))
+            }
+        })
+        .collect();
+    f.render_widget(Paragraph::new(lines), body);
+    let status = if app.paused {
+        "Paused · session clock continues"
+    } else if let Some(error) = &app.snapshot_error {
+        error
+    } else {
+        &s.notice
+    };
+    f.render_widget(Paragraph::new(status), notice);
+    let restart = if s.complete() {
+        " · n replace session"
+    } else {
+        ""
+    };
+    f.render_widget(
+        Paragraph::new(format!(
+            "Tab all/new · s save JSON · ↑↓ scroll · Esc hide{restart}"
+        ))
+        .style(accent),
+        footer,
+    );
 }
 
 fn popup_block(title: &str, app: &App) -> Block<'static> {
@@ -119,6 +180,7 @@ fn draw_help(f: &mut Frame, app: &App, area: Rect) {
         ("p", "pause/resume live updates"),
         ("F5", "refresh now"),
         ("F6", "watch selected process"),
+        ("F7", "60s session comparison"),
         ("C", "column setup (show/hide, width, order)"),
         ("i", "statistics"),
         ("g", "event log (opened/closed/user events)"),

@@ -645,6 +645,7 @@ const KEYDECK_INFO = {
   '8': { title: 'Preset 8 — Clear Filter', desc: 'Clears the active filter expression and restores all endpoints.', preset: '' },
   'F5': { title: 'Manual Snapshot Refresh (F5)', desc: 'Immediately wakes the background collector thread to capture and diff a fresh socket snapshot.' },
   'F6': { title: 'Watch Selected Process PID (F6)', desc: 'Locks the table to the currently selected process PID (`WATCH <PID>` indicator in the title bar).' },
+  'F7': { title: 'Session comparison (F7)', desc: 'Record 60 seconds of peer history by application. Tab shows baseline targets too. Press s to save JSON, Esc to hide, or n to start over after completion.' },
   'Tab': { title: 'Switch Series / Popup Tab (Tab)', desc: 'Switches between Total System and Selected Endpoint in the Bandwidth Chart (B), or toggles between Alerts and Colors in the Rules popup (A).' },
   'q': { title: 'Quit Application / Close Modal (q)', desc: 'Closes the active popup or exits tcptui cleanly, persisting column widths and settings to config.toml.', mode: 'table' },
   'w': { title: 'RFC 3912 Whois Lookup (w)', desc: 'Queries IANA/RIR whois servers on port 43 (following referrals automatically) for the selected remote IP address.', mode: 'whois' },

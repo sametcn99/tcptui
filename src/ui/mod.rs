@@ -83,6 +83,41 @@ mod tests {
     }
 
     #[test]
+    fn session_popup_tracks_while_hidden() {
+        let mut app = App::new(Config::default(), None);
+        let key = |app: &mut App, code| {
+            handle_event(
+                app,
+                Event::Key(KeyEvent::new(code, crossterm::event::KeyModifiers::NONE)),
+                ratatui::layout::Rect::new(0, 0, 120, 30),
+            )
+        };
+        key(&mut app, KeyCode::F(7));
+        assert!(app.session.is_none());
+        let mut empty = synthetic_snapshot();
+        empty.rows.clear();
+        app.apply_snapshot(empty);
+        key(&mut app, KeyCode::F(7));
+        key(&mut app, KeyCode::Esc);
+        assert_eq!(app.mode, Mode::Normal);
+        app.apply_snapshot(synthetic_snapshot());
+        key(&mut app, KeyCode::F(7));
+        assert_eq!(app.mode, Mode::Session);
+        let mut term = Terminal::new(ratatui::backend::TestBackend::new(120, 30)).unwrap();
+        term.draw(|f| draw(f, &mut app)).unwrap();
+        let text: String = term
+            .backend()
+            .buffer()
+            .content
+            .iter()
+            .map(|c| c.symbol())
+            .collect();
+        assert!(text.contains("93.184.216.34:443"));
+        key(&mut app, KeyCode::Tab);
+        assert!(app.session.unwrap().all);
+    }
+
+    #[test]
     fn alert_footer_line_does_not_cover_hints() {
         let mut app = App::new(Config::default(), None);
         app.apply_snapshot(synthetic_snapshot());

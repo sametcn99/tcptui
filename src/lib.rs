@@ -26,6 +26,7 @@ pub mod model;
 pub mod net;
 pub mod proc;
 pub mod services;
+pub mod session;
 pub mod trace;
 pub mod ui;
 #[cfg(feature = "virustotal")]

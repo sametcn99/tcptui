@@ -46,6 +46,9 @@ fn run() -> Result<()> {
         ParseOutcome::Run => {}
     }
 
+    if let Some(path) = &opts.session {
+        return tcptui::session::inspect(path, opts.compare.as_deref(), opts.json);
+    }
     if (opts.etw && !cfg!(windows)) || (opts.trace && tcptui::trace::SOURCE.is_none()) {
         eprintln!("tcptui: TCP tracing is unavailable with this flag on this build (see --help)");
         std::process::exit(2);

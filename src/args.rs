@@ -13,6 +13,9 @@ USAGE:
     tcptui [OPTIONS]
 
 OPTIONS:
+        --session <FILE>    Read a saved session offline
+        --compare <FILE>    Compare --session to this newer session
+        --json              Print session results as JSON
         --interval <MS>     Snapshot refresh interval in milliseconds
                             (250..=60000, default 1000)
         --no-resolve        Start with hostname resolution disabled
@@ -38,7 +41,7 @@ KEYS (inside the TUI):
     ?  help    /  filter    1-8 presets    o  sort order    Ctrl+F search
     B  chart   A  rules     P  profiles    M  settings     V  virustotal
     c  close connection    K  end process    w  whois    e  export
-    F5 refresh    F6 watch process    r  resolve addresses
+    F5 refresh    F6 watch process    F7 session    r  resolve addresses
 ";
 
 pub fn usage() -> String {
@@ -63,6 +66,9 @@ pub struct CliOpts {
     pub no_resolve: bool,
     pub etw: bool,
     pub trace: bool,
+    pub session: Option<String>,
+    pub compare: Option<String>,
+    pub json: bool,
     pub dump_frame: Option<String>,
     pub frame_size: Option<(u16, u16)>,
     pub filter: Option<String>,
@@ -99,6 +105,9 @@ pub fn parse(args: &[String]) -> Result<(CliOpts, ParseOutcome), String> {
             "--no-resolve" => opts.no_resolve = true,
             "--etw" => opts.etw = true,
             "--trace" => opts.trace = true,
+            "--session" => opts.session = Some(value_for(arg)?),
+            "--compare" => opts.compare = Some(value_for(arg)?),
+            "--json" => opts.json = true,
             "--dump-frame" => {
                 let v = value_for("--dump-frame")?;
                 opts.dump_frame = Some(v);
@@ -132,7 +141,11 @@ pub fn parse(args: &[String]) -> Result<(CliOpts, ParseOutcome), String> {
                 opts.theme = Some(v);
             }
             other => {
-                if let Some(v) = other.strip_prefix("--interval=") {
+                if let Some(v) = other.strip_prefix("--session=") {
+                    opts.session = Some(v.into());
+                } else if let Some(v) = other.strip_prefix("--compare=") {
+                    opts.compare = Some(v.into());
+                } else if let Some(v) = other.strip_prefix("--interval=") {
                     opts.interval_ms = Some(
                         v.parse()
                             .map_err(|_| format!("--interval expects a number, got {v}"))?,
@@ -155,6 +168,9 @@ pub fn parse(args: &[String]) -> Result<(CliOpts, ParseOutcome), String> {
         return Err(format!(
             "--interval must be within 250..=60000 ms, got {ms}"
         ));
+    }
+    if opts.session.is_none() && (opts.compare.is_some() || opts.json) {
+        return Err("--compare and --json require --session".into());
     }
     if opts.tcp_only && opts.udp_only {
         return Err("--tcp and --udp cannot be combined".to_string());

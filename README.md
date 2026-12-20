@@ -83,6 +83,7 @@ Run the viewer normally for day-to-day monitoring. Linux shows endpoints in the 
 | `B` · `A` | Bandwidth chart · rules (alerts/colors) |
 | `P` · `M` · `C` | View profiles · settings · column setup |
 | `t` · `u` · `U` · `L` · `r` | TCP · UDP · unconnected · loopback · resolve toggles |
+| `F7` | Record or reopen a 60-second session |
 | `G` · `F5` · `F6` | Group view · refresh now · watch process |
 | `p` | Pause / resume live updates (freeze the table for inspection) |
 | `Ctrl+P` | Command palette (fuzzy search over every action) |
@@ -90,6 +91,31 @@ Run the viewer normally for day-to-day monitoring. Linux shows endpoints in the 
 | `Space` · Shift+arrows | Mark rows · mark a range |
 | `i` · `g` · `x` | Statistics · event log · clear marks/alerts/filter |
 | `q` / `Esc` | Quit / close popup |
+
+## Session comparison
+
+Press **F7** after the first refresh, then start your application. The latest
+snapshot is the baseline. Over the next 60 seconds tcptui groups new destinations
+(+) by process name, protocol and peer IP/port. Each group shows connection
+counts and first/last observations. Separate local ports count as separate
+connections. An uninterrupted socket counts once. **Tab** includes baseline
+targets too. Use arrows or Page Up/Down to scroll, Esc to hide, F7 to reopen,
+and **n** after completion to replace the in-memory session.
+
+**s** saves all observations so far to a new timestamped JSON file in the
+working directory. Treat it as private as it contains application names and IP
+addresses. Review saved history and compare counts offline with
+
+```sh
+tcptui --session before.json
+tcptui --session before.json --compare after.json
+tcptui --session before.json --compare after.json --json
+```
+
+The recorder uses all sampled sockets with a known peer, regardless of display
+filters. It cannot infer direction or catch connections between refreshes.
+Pause stops sampling while the clock continues. A shorter interval such as
+`--interval 500` improves coverage. Unavailable names fall back to PID.
 
 ## Filter language
 

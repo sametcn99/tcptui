@@ -21,6 +21,13 @@ pub fn draw_title_bar(f: &mut Frame, app: &App, area: Rect) {
         left_text.push_str(source);
         left_text.push(' ');
     }
+    if let Some(s) = &app.session {
+        if s.complete() {
+            left_text.push_str("F7:report ");
+        } else {
+            left_text.push_str(&format!("REC {}/60s ", s.seconds()));
+        }
+    }
     if app.paused {
         left_text.push_str("PAUSED ");
     }

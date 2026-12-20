@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.5.0] - 2026-12-20
+
+### Added
+
+- F7 records 60 seconds of peer history by application, highlights new destinations and saves JSON.
+- Compare saved sessions offline with `--session`, `--compare` and `--json`.
+
 ## [1.4.0] - 2026-11-26
 
 ### Added

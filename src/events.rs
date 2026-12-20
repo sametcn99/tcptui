@@ -62,6 +62,7 @@ fn handle_key(app: &mut App, code: KeyCode, mods: KeyModifiers, viewport: Rect) 
                 v.scroll = scroll;
             }
         }
+        Mode::Session => session_key(app, code),
         Mode::Normal => normal_mode_key(app, code, ctrl, shift, viewport),
     }
 }
@@ -330,6 +331,45 @@ fn rules_key(app: &mut App, code: KeyCode) {
 // Normal mode
 // ---------------------------------------------------------------------------
 
+fn open_session(app: &mut App, restart: bool) {
+    if restart || app.session.is_none() {
+        if app.paused || app.snapshot_count == 0 || app.snapshot_error.is_some() {
+            app.push_status("Resume and wait for a live snapshot before recording");
+            app.request_refresh();
+            return;
+        }
+        app.session = Some(crate::session::Session::start(&app.rows));
+    }
+    app.mode = Mode::Session;
+}
+
+fn session_key(app: &mut App, code: KeyCode) {
+    let Some(s) = &mut app.session else {
+        app.mode = Mode::Normal;
+        return;
+    };
+    match code {
+        KeyCode::Esc | KeyCode::Char('q') | KeyCode::F(7) => app.mode = Mode::Normal,
+        KeyCode::Char('n') if s.complete() => open_session(app, true),
+        KeyCode::Char('s') => s.save(),
+        KeyCode::Tab => {
+            s.all = !s.all;
+            s.offset = 0;
+        }
+        KeyCode::Home => s.offset = 0,
+        KeyCode::Up | KeyCode::PageUp => {
+            s.offset = s
+                .offset
+                .saturating_sub(if code == KeyCode::Up { 1 } else { 10 })
+        }
+        KeyCode::Down | KeyCode::PageDown => {
+            s.offset = (s.offset + if code == KeyCode::Down { 1 } else { 10 })
+                .min(s.lines().len().saturating_sub(1))
+        }
+        _ => {}
+    }
+}
+
 fn normal_mode_key(app: &mut App, code: KeyCode, ctrl: bool, shift: bool, viewport: Rect) {
     let page = (viewport.height.saturating_sub(4)) as usize;
     match (code, ctrl, shift) {
@@ -426,6 +466,7 @@ fn shared_normal_key(app: &mut App, code: KeyCode, page: usize) {
             }
         }
         KeyCode::F(6) => app.toggle_watch(),
+        KeyCode::F(7) => open_session(app, false),
         KeyCode::Char('G') => app.toggle_grouped(),
         KeyCode::Char('c') => app.begin_confirm_close(),
         KeyCode::Char('K') => app.begin_confirm_kill(),
